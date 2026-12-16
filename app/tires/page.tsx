@@ -146,7 +146,7 @@ export default function TiresPage() {
                       key={index}
                       src={url}
                       alt={`${tire.brand} ${tire.model}`}
-                      className="w-full h-64 object-cover shrink-0 snap-center"
+                      className="w-full h-52 object-contain shrink-0 snap-center bg-[#181818]"
                     />
                   ))}
                 </div>
