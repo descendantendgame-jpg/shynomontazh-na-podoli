@@ -4,6 +4,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Шиномонтаж на Подолі | Полтава — Шини та послуги",
+  verification: {
+  google: "j7NXx0TMcBhd7y1FuHDVkOmBcdxYfptq8GQCjuhl99M",
+},
   description:
     "Шиномонтаж на Подолі у Полтаві. Шиномонтаж, балансування, правка дисків, ремонт шин та продаж вживаних шин. Запис щодня з 08:00 до 18:00.",
   applicationName: "Шиномонтаж на Подолі",
