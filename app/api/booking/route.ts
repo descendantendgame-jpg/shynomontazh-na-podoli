@@ -13,9 +13,12 @@ export async function POST(request: NextRequest) {
     }
 
     const token = process.env.TELEGRAM_BOT_TOKEN;
-    const chatId = process.env.TELEGRAM_CHAT_ID;
+    const chatIds = [
+      process.env.TELEGRAM_CHAT_ID,
+      process.env.TELEGRAM_CHAT_ID_2
+    ].filter(Boolean);
 
-    if (!token || !chatId) {
+    if (!token || chatIds.length === 0) {
       return NextResponse.json(
         { error: "Сервіс запису ще налаштовується." },
         { status: 503 }
@@ -42,31 +45,34 @@ export async function POST(request: NextRequest) {
       `💬 Коментар: ${safe(data.comment)}`
     ].join("\n");
 
-    const response = await fetch(
-      `https://api.telegram.org/bot${token}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: message,
-          parse_mode: "HTML"
-        }),
-        cache: "no-store"
-      }
+    const results = await Promise.all(
+      chatIds.map(async (chatId) => {
+        const response = await fetch(
+          `https://api.telegram.org/bot${token}/sendMessage`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text: message,
+              parse_mode: "HTML"
+            }),
+            cache: "no-store"
+          }
+        );
+
+        return response.json();
+      })
     );
 
-    const result = await response.json();
-
-    if (!response.ok || !result.ok) {
+    if (results.some((result) => !result.ok)) {
       return NextResponse.json(
-        { error: "Не вдалося надіслати заявку." },
+        { error: "Не вдалося надіслати заявку всім отримувачам." },
         { status: 502 }
       );
     }
 
     return NextResponse.json({ ok: true });
-
   } catch {
     return NextResponse.json(
       { error: "Помилка сервера." },
