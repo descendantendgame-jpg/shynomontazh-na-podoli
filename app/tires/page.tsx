@@ -297,28 +297,28 @@ export default function TiresPage() {
               key={tire.id}
               className="w-full min-w-0 bg-[#1c1c1c] rounded-2xl overflow-hidden border border-white/10 hover:border-orange-500/50 shadow-lg transition-all duration-300 flex flex-col"
             >
-              {/* Фотографії */}
-              {tire.image_urls?.length ? (
-                <div className="relative w-full h-[190px] sm:h-[210px] bg-[#151515] overflow-x-auto flex snap-x snap-mandatory">
-                  {tire.image_urls.map((url, index) => (
-                    <div
-                      key={`${tire.id}-${index}`}
-                      className="shrink-0 w-full h-full snap-center flex items-center justify-center p-2"
-                    >
-                      <img
-                        src={url}
-                        alt={`${tire.brand} ${tire.model}`}
-                        className="w-full h-full object-contain"
-                        loading="lazy"
-                      />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="h-[190px] sm:h-[210px] bg-[#252525] flex items-center justify-center text-gray-500">
-                  Фотографії відсутні
-                </div>
-              )}
+       {/* Фотографії */}
+{tire.image_urls?.length ? (
+  <div className="w-full h-[190px] overflow-x-auto snap-x snap-mandatory bg-[#151515] flex">
+    {tire.image_urls.map((url, index) => (
+      <div
+        key={`${tire.id}-${index}`}
+        className="min-w-full h-full snap-center flex items-center justify-center p-3"
+      >
+        <img
+          src={url}
+          alt={`${tire.brand} ${tire.model}`}
+          className="max-w-full max-h-full object-contain rounded-xl"
+          loading="lazy"
+        />
+      </div>
+    ))}
+  </div>
+) : (
+  <div className="h-[190px] bg-[#252525] flex items-center justify-center text-gray-500">
+    Фотографії відсутні
+  </div>
+)}
 
               <div className="p-4 sm:p-5 flex flex-col flex-1">
 
