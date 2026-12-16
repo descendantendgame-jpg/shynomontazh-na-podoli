@@ -63,8 +63,8 @@ export default function TiresPage() {
       .order("created_at", { ascending: false });
 
     if (error) {
-      console.error("Помилка завантаження шин:", error);
-      setError("Не вдалося завантажити оголошення. Перевірте інтернет і спробуйте ще раз.");
+      console.error(error);
+      setError("Не вдалося завантажити оголошення. Спробуйте ще раз.");
       setLoading(false);
       return;
     }
@@ -78,25 +78,17 @@ export default function TiresPage() {
   }, [loadTires]);
 
   const brands = useMemo(() => {
-    const uniqueBrands = Array.from(
-      new Set(
-        tires
-          .map((t) => (t.brand || "").trim())
-          .filter(Boolean)
-      )
+    const unique = Array.from(
+      new Set(tires.map((t) => (t.brand || "").trim()).filter(Boolean))
     ).sort((a, b) => a.localeCompare(b, "uk"));
 
-    return ["Усі", ...uniqueBrands];
+    return ["Усі", ...unique];
   }, [tires]);
 
   const filteredTires = useMemo(() => {
     const result = tires.filter((tire) => {
-      const brandMatch =
-        brand === "Усі" || tire.brand === brand;
-
-      const sizeMatch = normalize(tire.size).includes(
-        normalize(size)
-      );
+      const brandMatch = brand === "Усі" || tire.brand === brand;
+      const sizeMatch = normalize(tire.size).includes(normalize(size));
 
       const currentSeason = normalize(tire.season);
 
@@ -132,75 +124,612 @@ export default function TiresPage() {
     Number(value || 0).toLocaleString("uk-UA");
 
   return (
-    <main className="min-h-screen bg-[#101010] text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <main className="tires-page">
+      <style jsx global>{`
+        .tires-page {
+          width: 100%;
+          min-height: 100vh;
+          padding: 0;
+          margin: 0;
+          overflow-x: hidden;
+          background: #101010;
+          color: #fff;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 16px;
+          line-height: 1.5;
+        }
+
+        .tires-page * {
+          box-sizing: border-box;
+        }
+
+        .tires-container {
+          width: 100%;
+          max-width: 1180px;
+          margin: 0 auto;
+          padding: 24px 22px 40px;
+        }
+
+        .tires-top {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 15px;
+          font-size: 15px;
+        }
+
+        .tires-top a {
+          color: #ddd;
+          text-decoration: none;
+        }
+
+        .tires-top a:hover {
+          color: #ff702d;
+        }
+
+        .tires-city {
+          color: #ff702d;
+          font-weight: 800;
+          letter-spacing: 2px;
+        }
+
+        .tires-intro {
+          padding: 55px 0 40px;
+        }
+
+        .tires-eyebrow {
+          color: #ff702d;
+          font-size: 13px;
+          font-weight: 800;
+          letter-spacing: 2px;
+        }
+
+        .tires-title {
+          margin: 12px 0;
+          color: #fff;
+          font-size: clamp(36px, 7vw, 64px);
+          line-height: 1.08;
+          font-weight: 900;
+          letter-spacing: -1px;
+        }
+
+        .tires-title span {
+          color: #ff702d;
+        }
+
+        .tires-description {
+          max-width: 650px;
+          margin: 16px 0;
+          color: #b5b5b5;
+          font-size: 17px;
+          line-height: 1.7;
+        }
+
+        .tires-tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          margin-top: 22px;
+        }
+
+        .tires-tag {
+          padding: 8px 15px;
+          border: 1px solid #383838;
+          border-radius: 30px;
+          background: #222;
+          color: #ddd;
+          font-size: 13px;
+        }
+
+        .tires-filters {
+          padding: 23px;
+          margin-bottom: 32px;
+          background: #1c1c1c;
+          border: 1px solid #353535;
+          border-radius: 17px;
+        }
+
+        .tires-filter-heading {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 20px;
+        }
+
+        .tires-filter-heading h2 {
+          margin: 0;
+          font-size: 22px;
+          font-weight: 800;
+          color: #fff;
+        }
+
+        .tires-reset {
+          border: 0;
+          background: transparent;
+          color: #ff884d;
+          font-size: 14px;
+          cursor: pointer;
+        }
+
+        .tires-filter-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 15px;
+        }
+
+        .tires-field label {
+          display: block;
+          margin-bottom: 8px;
+          color: #bdbdbd;
+          font-size: 14px;
+        }
+
+        .tires-field input,
+        .tires-field select {
+          display: block;
+          width: 100%;
+          min-width: 0;
+          height: 49px;
+          padding: 0 12px;
+          border: 1px solid #454545;
+          border-radius: 10px;
+          background: #303030;
+          color: #fff;
+          font-family: Arial, sans-serif;
+          font-size: 15px;
+        }
+
+        .tires-field input:focus,
+        .tires-field select:focus {
+          outline: 2px solid #ff702d;
+          outline-offset: 1px;
+        }
+
+        .tires-results-heading {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 12px;
+          margin: 0 0 20px;
+        }
+
+        .tires-results-heading h2 {
+          margin: 0;
+          font-size: 25px;
+          font-weight: 800;
+        }
+
+        .tires-count {
+          color: #aaa;
+          font-size: 14px;
+        }
+
+        .tires-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          align-items: stretch;
+          gap: 22px;
+        }
+
+        .tire-card {
+          min-width: 0;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          border: 1px solid #383838;
+          border-radius: 17px;
+          background: #1c1c1c;
+        }
+
+        /* ФОТОГРАФІЯ: ФІКСОВАНИЙ РОЗМІР 120 × 120 */
+        .tire-photo-area {
+          width: 100%;
+          height: 155px;
+          min-height: 155px;
+          max-height: 155px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          padding: 12px;
+          overflow-x: auto;
+          overflow-y: hidden;
+          background: #151515;
+        }
+
+        .tire-photo-frame {
+          width: 130px;
+          min-width: 130px;
+          max-width: 130px;
+          height: 130px;
+          flex: 0 0 130px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+        }
+
+        .tire-photo {
+          display: block;
+          width: 120px !important;
+          min-width: 120px !important;
+          max-width: 120px !important;
+          height: 120px !important;
+          min-height: 120px !important;
+          max-height: 120px !important;
+          object-fit: contain !important;
+          object-position: center;
+          margin: 0 auto;
+        }
+
+        .tire-no-photo {
+          width: 100%;
+          height: 155px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: #252525;
+          color: #999;
+          font-size: 14px;
+        }
+
+        .tire-content {
+          display: flex;
+          flex: 1;
+          flex-direction: column;
+          padding: 20px;
+        }
+
+        .tire-name-row {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 8px;
+        }
+
+        .tire-name {
+          margin: 0;
+          color: #fff;
+          font-size: 22px;
+          font-weight: 800;
+          line-height: 1.25;
+          overflow-wrap: anywhere;
+        }
+
+        .tire-sold {
+          flex-shrink: 0;
+          padding: 5px 8px;
+          border: 1px solid #743b3b;
+          border-radius: 7px;
+          background: #451e1e;
+          color: #ff9292;
+          font-size: 11px;
+          font-weight: 800;
+        }
+
+        .tire-size {
+          display: inline-block;
+          align-self: flex-start;
+          margin-top: 13px;
+          padding: 8px 12px;
+          border: 1px solid #80421f;
+          border-radius: 8px;
+          background: #352015;
+          color: #ff9a67;
+          font-size: 16px;
+          font-weight: 800;
+        }
+
+        .tire-specs {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          margin-top: 18px;
+        }
+
+        .tire-spec {
+          min-width: 0;
+          padding: 12px;
+          border-radius: 10px;
+          background: #292929;
+        }
+
+        .tire-spec-label {
+          color: #aaa;
+          font-size: 12px;
+        }
+
+        .tire-spec-value {
+          margin-top: 4px;
+          color: #fff;
+          font-size: 15px;
+          font-weight: 700;
+          overflow-wrap: anywhere;
+        }
+
+        .tire-spec-wide {
+          grid-column: 1 / -1;
+        }
+
+        .tire-quantity-sold {
+          color: #ff7777;
+        }
+
+        .tire-description {
+          margin: 17px 0 0;
+          color: #bdbdbd;
+          font-size: 14px;
+          line-height: 1.7;
+          white-space: pre-line;
+          overflow-wrap: anywhere;
+        }
+
+        .tire-bottom {
+          margin-top: auto;
+          padding-top: 22px;
+        }
+
+        .tire-price-label {
+          color: #999;
+          font-size: 13px;
+        }
+
+        .tire-price {
+          margin-top: 3px;
+          color: #fff;
+          font-size: 30px;
+          font-weight: 900;
+          line-height: 1.2;
+        }
+
+        .tire-call {
+          display: block;
+          width: 100%;
+          margin-top: 17px;
+          padding: 15px 12px;
+          border-radius: 11px;
+          background: #ed681f;
+          color: #fff !important;
+          text-align: center;
+          text-decoration: none !important;
+          font-size: 16px;
+          font-weight: 800;
+        }
+
+        .tire-call:hover {
+          background: #ff7b36;
+        }
+
+        .tire-call-disabled {
+          background: #333;
+          color: #999 !important;
+          cursor: not-allowed;
+        }
+
+        .tires-message {
+          padding: 45px 20px;
+          border: 1px solid #383838;
+          border-radius: 16px;
+          background: #1c1c1c;
+          text-align: center;
+        }
+
+        .tires-message h2 {
+          margin: 10px 0;
+          font-size: 24px;
+        }
+
+        .tires-message p {
+          color: #aaa;
+          font-size: 15px;
+        }
+
+        .tires-retry {
+          margin-top: 15px;
+          padding: 12px 22px;
+          border: 0;
+          border-radius: 10px;
+          background: #ed681f;
+          color: #fff;
+          font-size: 15px;
+          font-weight: 800;
+          cursor: pointer;
+        }
+
+        .tires-contact {
+          margin-top: 55px;
+          padding: 35px 20px;
+          border: 1px solid #383838;
+          border-radius: 17px;
+          background: #1c1c1c;
+          text-align: center;
+        }
+
+        .tires-contact h2 {
+          margin: 10px 0;
+          font-size: 28px;
+        }
+
+        .tires-contact p {
+          color: #aaa;
+          font-size: 15px;
+        }
+
+        .tires-contact-links {
+          display: flex;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-top: 22px;
+        }
+
+        .tires-contact-links a {
+          display: inline-block;
+          padding: 14px 22px;
+          border-radius: 10px;
+          background: #ed681f;
+          color: #fff !important;
+          text-decoration: none !important;
+          font-weight: 800;
+        }
+
+        .tires-contact-links a:last-child {
+          background: #353535;
+        }
+
+        .tires-footer {
+          padding: 35px 10px 10px;
+          color: #888;
+          text-align: center;
+          font-size: 13px;
+        }
+
+        .tires-footer p {
+          margin: 7px 0;
+        }
+
+        @media (max-width: 800px) {
+          .tires-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+
+          .tires-filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+
+        @media (max-width: 560px) {
+          .tires-container {
+            padding: 19px 15px 30px;
+          }
+
+          .tires-intro {
+            padding: 38px 0 30px;
+          }
+
+          .tires-title {
+            font-size: 39px;
+          }
+
+          .tires-description {
+            font-size: 16px;
+          }
+
+          .tires-filters {
+            padding: 17px;
+            margin-bottom: 27px;
+          }
+
+          .tires-filter-heading h2 {
+            font-size: 20px;
+          }
+
+          .tires-filter-grid {
+            grid-template-columns: 1fr;
+            gap: 13px;
+          }
+
+          .tires-field input,
+          .tires-field select {
+            height: 49px;
+            font-size: 16px;
+          }
+
+          .tires-grid {
+            grid-template-columns: 1fr;
+            gap: 19px;
+          }
+
+          .tire-photo-area {
+            height: 155px;
+            min-height: 155px;
+            max-height: 155px;
+          }
+
+          .tire-content {
+            padding: 19px;
+          }
+
+          .tire-name {
+            font-size: 23px;
+          }
+
+          .tire-spec-value {
+            font-size: 15px;
+          }
+
+          .tires-results-heading h2 {
+            font-size: 21px;
+          }
+
+          .tires-contact {
+            padding: 28px 17px;
+          }
+
+          .tires-contact h2 {
+            font-size: 24px;
+          }
+
+          .tires-contact-links {
+            flex-direction: column;
+          }
+
+          .tires-contact-links a {
+            width: 100%;
+          }
+        }
+      `}</style>
+
+      <div className="tires-container">
 
         {/* Верхня панель */}
-        <div className="flex items-center justify-between gap-4">
-          <a
-            href="/"
-            className="text-gray-300 hover:text-orange-400 transition"
-          >
-            ← На головну
-          </a>
-
-          <span className="text-orange-500 font-bold tracking-widest text-sm">
-            ПОЛТАВА
-          </span>
+        <div className="tires-top">
+          <a href="/">← На головну</a>
+          <span className="tires-city">ПОЛТАВА</span>
         </div>
 
         {/* Заголовок */}
-        <header className="py-10 sm:py-14">
-          <p className="text-orange-500 font-bold tracking-[0.2em] text-xs sm:text-sm">
-            ШИНОМОНТАЖ НА ПОДОЛІ
-          </p>
+        <section className="tires-intro">
+          <p className="tires-eyebrow">ШИНОМОНТАЖ НА ПОДОЛІ</p>
 
-          <h1 className="text-4xl sm:text-6xl font-black mt-4 tracking-tight">
-            КАТАЛОГ <span className="text-orange-500">ШИН</span>
+          <h1 className="tires-title">
+            КАТАЛОГ <span>ШИН</span>
           </h1>
 
-          <p className="text-gray-400 mt-4 text-base sm:text-lg max-w-2xl">
+          <p className="tires-description">
             Підбирайте якісні вживані шини за вигідними цінами.
             Переглядайте пропозиції та телефонуйте нам.
           </p>
 
-          <div className="flex flex-wrap gap-3 mt-7">
-            {["Перевірені шини", "Вигідні ціни", "Полтава"].map((item) => (
-              <span
-                key={item}
-                className="bg-[#242424] border border-white/10 rounded-full px-4 py-2 text-sm text-gray-300"
-              >
-                {item}
-              </span>
-            ))}
+          <div className="tires-tags">
+            <span className="tires-tag">Перевірені шини</span>
+            <span className="tires-tag">Вигідні ціни</span>
+            <span className="tires-tag">Полтава</span>
           </div>
-        </header>
+        </section>
 
         {/* Фільтри */}
-        <section className="bg-[#1c1c1c] border border-white/10 rounded-2xl p-4 sm:p-6 mb-8 shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <h2 className="text-xl font-bold">Знайти шини</h2>
+        <section className="tires-filters">
+          <div className="tires-filter-heading">
+            <h2>Знайти шини</h2>
 
             <button
               type="button"
+              className="tires-reset"
               onClick={resetFilters}
-              className="text-sm text-orange-400 hover:text-orange-300 transition"
             >
               Скинути фільтри
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-              <label htmlFor="tire-brand" className="block mb-2 text-sm text-gray-400">
-                Марка
-              </label>
-
+          <div className="tires-filter-grid">
+            <div className="tires-field">
+              <label htmlFor="tire-brand">Марка</label>
               <select
                 id="tire-brand"
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
-                className="w-full bg-[#303030] border border-white/10 rounded-xl p-3 text-white outline-none focus:border-orange-500"
               >
                 {brands.map((item) => (
                   <option key={item} value={item}>
@@ -210,30 +739,22 @@ export default function TiresPage() {
               </select>
             </div>
 
-            <div>
-              <label htmlFor="tire-size" className="block mb-2 text-sm text-gray-400">
-                Розмір
-              </label>
-
+            <div className="tires-field">
+              <label htmlFor="tire-size">Розмір</label>
               <input
                 id="tire-size"
                 value={size}
                 onChange={(e) => setSize(e.target.value)}
-                placeholder="Наприклад, 205/55 R16"
-                className="w-full bg-[#303030] border border-white/10 rounded-xl p-3 text-white outline-none focus:border-orange-500"
+                placeholder="205/55 R16"
               />
             </div>
 
-            <div>
-              <label htmlFor="tire-season" className="block mb-2 text-sm text-gray-400">
-                Сезон
-              </label>
-
+            <div className="tires-field">
+              <label htmlFor="tire-season">Сезон</label>
               <select
                 id="tire-season"
                 value={season}
                 onChange={(e) => setSeason(e.target.value)}
-                className="w-full bg-[#303030] border border-white/10 rounded-xl p-3 text-white outline-none focus:border-orange-500"
               >
                 <option value="Усі">Усі сезони</option>
                 <option value="Літні">Літні</option>
@@ -242,16 +763,12 @@ export default function TiresPage() {
               </select>
             </div>
 
-            <div>
-              <label htmlFor="tire-sort" className="block mb-2 text-sm text-gray-400">
-                Сортування
-              </label>
-
+            <div className="tires-field">
+              <label htmlFor="tire-sort">Сортування</label>
               <select
                 id="tire-sort"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="w-full bg-[#303030] border border-white/10 rounded-xl p-3 text-white outline-none focus:border-orange-500"
               >
                 <option value="newest">Спочатку нові</option>
                 <option value="cheap">Від дешевих</option>
@@ -261,14 +778,11 @@ export default function TiresPage() {
           </div>
         </section>
 
-        {/* Кількість результатів */}
+        {/* Результати */}
         {!loading && !error && (
-          <div className="flex items-center justify-between mb-5 gap-3">
-            <h2 className="text-xl sm:text-2xl font-bold">
-              Наші пропозиції
-            </h2>
-
-            <span className="text-sm text-gray-400 whitespace-nowrap">
+          <div className="tires-results-heading">
+            <h2>Наші пропозиції</h2>
+            <span className="tires-count">
               Знайдено: {filteredTires.length}
             </span>
           </div>
@@ -276,23 +790,20 @@ export default function TiresPage() {
 
         {/* Завантаження */}
         {loading && (
-          <div className="text-center py-20">
-            <div className="animate-spin w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full mx-auto" />
-            <p className="text-gray-400 mt-5">
-              Завантаження оголошень...
-            </p>
+          <div className="tires-message">
+            <p>Завантаження оголошень...</p>
           </div>
         )}
 
         {/* Помилка */}
         {error && (
-          <div className="bg-red-950/50 border border-red-500/30 rounded-2xl p-6 text-center">
-            <p className="text-red-300">{error}</p>
-
+          <div className="tires-message">
+            <h2>Не вдалося завантажити шини</h2>
+            <p>{error}</p>
             <button
               type="button"
+              className="tires-retry"
               onClick={loadTires}
-              className="mt-5 bg-orange-600 hover:bg-orange-500 rounded-xl px-6 py-3 font-bold transition"
             >
               Спробувати ще раз
             </button>
@@ -301,164 +812,142 @@ export default function TiresPage() {
 
         {/* Порожній каталог */}
         {!loading && !error && tires.length === 0 && (
-          <div className="bg-[#1c1c1c] border border-white/10 rounded-2xl p-10 text-center">
-            <div className="text-5xl mb-5">🚗</div>
-
-            <h2 className="text-2xl font-bold">
-              Поки що немає оголошень
-            </h2>
-
-            <p className="text-gray-400 mt-3">
-              Нові пропозиції незабаром з’являться тут.
-            </p>
+          <div className="tires-message">
+            <div style={{ fontSize: 42 }}>🚗</div>
+            <h2>Поки що немає оголошень</h2>
+            <p>Нові пропозиції незабаром з'являться тут.</p>
           </div>
         )}
 
+        {/* Немає результатів пошуку */}
         {!loading && !error && tires.length > 0 && filteredTires.length === 0 && (
-          <div className="bg-[#1c1c1c] border border-white/10 rounded-2xl p-10 text-center">
-            <div className="text-5xl mb-5">🔎</div>
-
-            <h2 className="text-2xl font-bold">
-              Шини не знайдено
-            </h2>
-
-            <p className="text-gray-400 mt-3">
-              Спробуйте змінити параметри пошуку.
-            </p>
-
+          <div className="tires-message">
+            <div style={{ fontSize: 42 }}>🔎</div>
+            <h2>Шини не знайдено</h2>
+            <p>Спробуйте змінити параметри пошуку.</p>
             <button
               type="button"
+              className="tires-retry"
               onClick={resetFilters}
-              className="mt-6 bg-orange-600 hover:bg-orange-500 rounded-xl px-6 py-3 font-bold transition"
             >
               Показати всі шини
             </button>
           </div>
         )}
 
-        {/* Картки товарів */}
-        {!loading && !error && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
+        {/* Картки шин */}
+        {!loading && !error && filteredTires.length > 0 && (
+          <div className="tires-grid">
             {filteredTires.map((tire) => {
               const images = (tire.image_urls || []).filter(Boolean);
               const sold = Number(tire.quantity ?? 1) <= 0;
 
               return (
-                <article
-                  key={tire.id}
-                  className="group bg-[#1c1c1c] rounded-2xl overflow-hidden border border-white/10 hover:border-orange-500/50 shadow-lg transition-all duration-300 flex flex-col"
-                >
+                <article className="tire-card" key={tire.id}>
+
                   {/* Фотографії */}
                   {images.length > 0 ? (
-                    <div className="w-full h-[150px] overflow-x-auto snap-x snap-mandatory bg-[#151515] flex items-center scrollbar-thin">
+                    <div className="tire-photo-area">
                       {images.map((url, index) => (
                         <div
+                          className="tire-photo-frame"
                           key={`${tire.id}-${index}`}
-                          className="min-w-full h-[150px] shrink-0 snap-center flex items-center justify-center"
                         >
                           <img
+                            className="tire-photo"
                             src={url}
-                            alt={`${tire.brand || "Шина"} ${tire.model || ""}, фото ${index + 1}`}
+                            alt={`${tire.brand || "Шина"} ${tire.model || ""}`}
                             loading="lazy"
-                            className="w-[120px] h-[120px] max-w-[120px] max-h-[120px] object-contain rounded-lg"
                           />
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div className="h-[150px] bg-[#252525] flex items-center justify-center text-gray-500">
+                    <div className="tire-no-photo">
                       Фотографії відсутні
                     </div>
                   )}
 
-                  <div className="p-5 flex flex-col flex-1">
+                  <div className="tire-content">
+
                     {/* Назва */}
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight group-hover:text-orange-400 transition-colors">
+                    <div className="tire-name-row">
+                      <h2 className="tire-name">
                         {tire.brand || "Шина"} {tire.model || ""}
                       </h2>
 
                       {sold && (
-                        <span className="shrink-0 bg-red-500/15 text-red-400 border border-red-500/30 rounded-lg px-2 py-1 text-xs font-bold">
-                          ПРОДАНО
-                        </span>
+                        <span className="tire-sold">ПРОДАНО</span>
                       )}
                     </div>
 
                     {/* Розмір */}
-                    <div className="mt-3">
-                      <span className="inline-block bg-orange-500/10 border border-orange-500/30 text-orange-400 rounded-lg px-3 py-2 font-bold">
-                        {tire.size || "Розмір не вказано"}
-                      </span>
-                    </div>
+                    <span className="tire-size">
+                      {tire.size || "Розмір не вказано"}
+                    </span>
 
                     {/* Характеристики */}
-                    <div className="grid grid-cols-2 gap-3 mt-5 text-sm">
-                      <div className="bg-[#292929] rounded-xl p-3">
-                        <p className="text-gray-500 text-xs">Сезон</p>
-                        <p className="font-semibold mt-1">
+                    <div className="tire-specs">
+                      <div className="tire-spec">
+                        <div className="tire-spec-label">Сезон</div>
+                        <div className="tire-spec-value">
                           {seasonLabel(tire.season)}
-                        </p>
+                        </div>
                       </div>
 
-                      <div className="bg-[#292929] rounded-xl p-3">
-                        <p className="text-gray-500 text-xs">Стан</p>
-                        <p className="font-semibold mt-1">
+                      <div className="tire-spec">
+                        <div className="tire-spec-label">Стан</div>
+                        <div className="tire-spec-value">
                           {tire.condition || "Не вказано"}
-                        </p>
+                        </div>
                       </div>
 
                       {tire.tread_depth !== null && tire.tread_depth !== undefined && (
-                        <div className="bg-[#292929] rounded-xl p-3">
-                          <p className="text-gray-500 text-xs">Протектор</p>
-                          <p className="font-semibold mt-1">
+                        <div className="tire-spec">
+                          <div className="tire-spec-label">Протектор</div>
+                          <div className="tire-spec-value">
                             {tire.tread_depth} мм
-                          </p>
+                          </div>
                         </div>
                       )}
 
                       {tire.year && (
-                        <div className="bg-[#292929] rounded-xl p-3">
-                          <p className="text-gray-500 text-xs">Рік випуску</p>
-                          <p className="font-semibold mt-1">
+                        <div className="tire-spec">
+                          <div className="tire-spec-label">Рік випуску</div>
+                          <div className="tire-spec-value">
                             {tire.year}
-                          </p>
+                          </div>
                         </div>
                       )}
 
-                      <div className="bg-[#292929] rounded-xl p-3 col-span-2">
-                        <p className="text-gray-500 text-xs">Наявність</p>
-                        <p className={`font-semibold mt-1 ${sold ? "text-red-400" : ""}`}>
+                      <div className="tire-spec tire-spec-wide">
+                        <div className="tire-spec-label">Наявність</div>
+                        <div className={`tire-spec-value ${sold ? "tire-quantity-sold" : ""}`}>
                           {sold ? "Немає в наявності" : `${tire.quantity ?? 1} шт.`}
-                        </p>
+                        </div>
                       </div>
                     </div>
 
                     {/* Опис */}
                     {tire.description && (
-                      <p className="text-gray-400 text-sm leading-relaxed mt-5 whitespace-pre-line break-words">
+                      <p className="tire-description">
                         {tire.description}
                       </p>
                     )}
 
-                    {/* Ціна та дзвінок */}
-                    <div className="mt-auto pt-6">
-                      <p className="text-xs text-gray-500 mb-1">
-                        Вартість
-                      </p>
+                    {/* Ціна та телефон */}
+                    <div className="tire-bottom">
+                      <div className="tire-price-label">Вартість</div>
 
-                      <p className="text-3xl font-black text-white tracking-tight">
+                      <div className="tire-price">
                         {money(tire.price)} грн
-                      </p>
+                      </div>
 
                       <a
                         href={sold ? undefined : `tel:${phone(tire.contact_phone)}`}
                         aria-disabled={sold}
-                        className={`block text-center rounded-xl py-4 mt-5 font-extrabold transition-all ${
-                          sold
-                            ? "bg-[#333] text-gray-500 cursor-not-allowed"
-                            : "bg-orange-600 hover:bg-orange-500 active:scale-[0.98] shadow-lg shadow-orange-600/20"
-                        }`}
+                        className={`tire-call ${sold ? "tire-call-disabled" : ""}`}
+                        onClick={sold ? (e) => e.preventDefault() : undefined}
                       >
                         {sold ? "Немає в наявності" : "☎ Зателефонувати"}
                       </a>
@@ -471,50 +960,28 @@ export default function TiresPage() {
         )}
 
         {/* Контакти */}
-        <section className="mt-14 bg-[#1c1c1c] border border-white/10 rounded-2xl p-6 sm:p-9 text-center">
-          <p className="text-orange-500 font-bold tracking-widest text-sm">
-            ШИНОМОНТАЖ НА ПОДОЛІ
-          </p>
+        <section className="tires-contact">
+          <p className="tires-eyebrow">ШИНОМОНТАЖ НА ПОДОЛІ</p>
 
-          <h2 className="text-2xl sm:text-3xl font-black mt-3">
-            Потрібна консультація?
-          </h2>
+          <h2>Потрібна консультація?</h2>
 
-          <p className="text-gray-400 mt-3">
+          <p>
             Зателефонуйте нам — допоможемо з вибором шин.
           </p>
 
-          <div className="flex flex-col sm:flex-row justify-center gap-3 mt-6">
-            <a
-              href="tel:0664263392"
-              className="bg-orange-600 hover:bg-orange-500 rounded-xl px-7 py-4 font-bold transition"
-            >
-              066 426 33 92
-            </a>
-
-            <a
-              href="tel:0503041118"
-              className="bg-[#333] hover:bg-[#444] rounded-xl px-7 py-4 font-bold transition"
-            >
-              050 304 11 18
-            </a>
+          <div className="tires-contact-links">
+            <a href="tel:0664263392">066 426 33 92</a>
+            <a href="tel:0503041118">050 304 11 18</a>
           </div>
         </section>
 
         {/* Підвал */}
-        <footer className="text-center text-gray-500 py-10 text-sm">
-          <p className="font-semibold text-gray-300">
-            Шиномонтаж на Подолі · Полтава
-          </p>
-
-          <p className="mt-2">
-            Щодня з 08:00 до 18:00
-          </p>
-
-          <p className="mt-2">
-            © {new Date().getFullYear()} Усі права захищені
-          </p>
+        <footer className="tires-footer">
+          <p><strong>Шиномонтаж на Подолі · Полтава</strong></p>
+          <p>Щодня з 08:00 до 18:00</p>
+          <p>© {new Date().getFullYear()} Усі права захищені</p>
         </footer>
+
       </div>
     </main>
   );
