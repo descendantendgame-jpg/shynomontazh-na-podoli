@@ -89,6 +89,29 @@ export default function Home() {
         <p className="hours">ЩОДНЯ · 08:00–18:00 · ПОЛТАВА</p>
       </section>
 
+      <section style={{ padding: "60px 20px", background: "#111", color: "#fff" }}>
+        <p className="orange">НАШІ РОБОТИ</p>
+        <h2>РЕЗУЛЬТАТ, ЯКИЙ ГОВОРИТЬ САМ ЗА СЕБЕ.</h2>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+          gap: "20px",
+          marginTop: "30px"
+        }}>
+          <img
+            src="https://aupksocykdrwofjhvbgf.supabase.co/storage/v1/object/public/wheel-photos/IMG_9281.jpeg"
+            alt="Робота шиномонтажу на Подолі"
+            style={{ width: "100%", height: "280px", objectFit: "cover", borderRadius: "12px" }}
+          />
+          <img
+            src="https://aupksocykdrwofjhvbgf.supabase.co/storage/v1/object/public/wheel-photos/IMG_9282.jpeg"
+            alt="Робота шиномонтажу на Подолі"
+            style={{ width: "100%", height: "280px", objectFit: "cover", borderRadius: "12px" }}
+          />
+        </div>
+      </section>
+
       <section className="services">
         <p className="orange">НАШІ ПОСЛУГИ</p>
         <h2>СЕРВІС, ЯКОМУ МОЖНА ДОВІРЯТИ.</h2>
