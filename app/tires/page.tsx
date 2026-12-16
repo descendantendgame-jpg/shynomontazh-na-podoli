@@ -110,14 +110,14 @@ export default function TiresPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#101010] text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <main className="w-full min-h-screen overflow-x-hidden bg-[#101010] text-white">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10">
 
         {/* Верхня панель */}
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-3">
           <a
             href="/"
-            className="text-gray-300 hover:text-orange-400 transition"
+            className="text-gray-300 hover:text-orange-400 transition text-sm sm:text-base"
           >
             ← На головну
           </a>
@@ -128,48 +128,51 @@ export default function TiresPage() {
         </div>
 
         {/* Заголовок */}
-        <header className="py-10 sm:py-14">
-          <p className="text-orange-500 font-bold tracking-[0.2em] text-xs sm:text-sm">
+        <header className="py-8 sm:py-14">
+          <p className="text-orange-500 font-bold tracking-[0.18em] text-xs sm:text-sm">
             ШИНОМОНТАЖ НА ПОДОЛІ
           </p>
 
-          <h1 className="text-4xl sm:text-6xl font-black mt-4 tracking-tight">
-            КАТАЛОГ <span className="text-orange-500">ШИН</span>
+          <h1 className="text-4xl sm:text-6xl font-black mt-3 tracking-tight leading-tight">
+            КАТАЛОГ
+            <span className="text-orange-500"> ШИН</span>
           </h1>
 
-          <p className="text-gray-400 mt-4 text-base sm:text-lg max-w-2xl">
+          <p className="text-gray-400 mt-4 text-base sm:text-lg leading-relaxed max-w-2xl">
             Підбирайте якісні вживані шини за вигідними цінами.
             Переглядайте пропозиції та телефонуйте нам.
           </p>
 
-          <div className="flex flex-wrap gap-3 mt-7">
-            <span className="bg-[#242424] border border-white/10 rounded-full px-4 py-2 text-sm text-gray-300">
+          <div className="flex flex-wrap gap-2 mt-6">
+            <span className="bg-[#242424] border border-white/10 rounded-full px-3 py-2 text-xs sm:text-sm text-gray-300">
               Перевірені шини
             </span>
-            <span className="bg-[#242424] border border-white/10 rounded-full px-4 py-2 text-sm text-gray-300">
+            <span className="bg-[#242424] border border-white/10 rounded-full px-3 py-2 text-xs sm:text-sm text-gray-300">
               Вигідні ціни
             </span>
-            <span className="bg-[#242424] border border-white/10 rounded-full px-4 py-2 text-sm text-gray-300">
+            <span className="bg-[#242424] border border-white/10 rounded-full px-3 py-2 text-xs sm:text-sm text-gray-300">
               Полтава
             </span>
           </div>
         </header>
 
         {/* Фільтри */}
-        <section className="bg-[#1c1c1c] border border-white/10 rounded-2xl p-4 sm:p-6 mb-8 shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <h2 className="text-xl font-bold">Знайти шини</h2>
+        <section className="w-full bg-[#1c1c1c] border border-white/10 rounded-2xl p-4 sm:p-6 mb-9 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <h2 className="text-xl sm:text-2xl font-bold">
+              Знайти шини
+            </h2>
 
             <button
               onClick={resetFilters}
-              className="text-sm text-orange-400 hover:text-orange-300 transition"
+              className="self-start text-sm text-orange-400 hover:text-orange-300 transition"
             >
               Скинути фільтри
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
+            <div className="min-w-0">
               <label className="block mb-2 text-sm text-gray-400">
                 Марка
               </label>
@@ -177,7 +180,7 @@ export default function TiresPage() {
               <select
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
-                className="w-full bg-[#303030] border border-white/10 rounded-xl p-3 text-white outline-none focus:border-orange-500"
+                className="w-full min-w-0 bg-[#303030] border border-white/10 rounded-xl px-4 py-3.5 text-base text-white outline-none focus:border-orange-500"
               >
                 {brands.map((item) => (
                   <option key={item} value={item}>
@@ -187,7 +190,7 @@ export default function TiresPage() {
               </select>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block mb-2 text-sm text-gray-400">
                 Розмір
               </label>
@@ -195,12 +198,12 @@ export default function TiresPage() {
               <input
                 value={size}
                 onChange={(e) => setSize(e.target.value)}
-                placeholder="205/55 R16"
-                className="w-full bg-[#303030] border border-white/10 rounded-xl p-3 text-white outline-none focus:border-orange-500"
+                placeholder="Наприклад, 205/55 R16"
+                className="w-full min-w-0 bg-[#303030] border border-white/10 rounded-xl px-4 py-3.5 text-base text-white outline-none focus:border-orange-500"
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block mb-2 text-sm text-gray-400">
                 Сезон
               </label>
@@ -208,7 +211,7 @@ export default function TiresPage() {
               <select
                 value={season}
                 onChange={(e) => setSeason(e.target.value)}
-                className="w-full bg-[#303030] border border-white/10 rounded-xl p-3 text-white outline-none focus:border-orange-500"
+                className="w-full min-w-0 bg-[#303030] border border-white/10 rounded-xl px-4 py-3.5 text-base text-white outline-none focus:border-orange-500"
               >
                 <option value="Усі">Усі сезони</option>
                 <option value="Літні">Літні</option>
@@ -217,7 +220,7 @@ export default function TiresPage() {
               </select>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block mb-2 text-sm text-gray-400">
                 Сортування
               </label>
@@ -225,7 +228,7 @@ export default function TiresPage() {
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="w-full bg-[#303030] border border-white/10 rounded-xl p-3 text-white outline-none focus:border-orange-500"
+                className="w-full min-w-0 bg-[#303030] border border-white/10 rounded-xl px-4 py-3.5 text-base text-white outline-none focus:border-orange-500"
               >
                 <option value="newest">Спочатку нові</option>
                 <option value="cheap">Від дешевих</option>
@@ -235,10 +238,10 @@ export default function TiresPage() {
           </div>
         </section>
 
-        {/* Кількість результатів */}
+        {/* Результати */}
         {!loading && !error && (
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-xl sm:text-2xl font-bold">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+            <h2 className="text-2xl sm:text-3xl font-bold">
               Наші пропозиції
             </h2>
 
@@ -267,7 +270,7 @@ export default function TiresPage() {
 
         {/* Порожній каталог */}
         {!loading && !error && filteredTires.length === 0 && (
-          <div className="bg-[#1c1c1c] border border-white/10 rounded-2xl p-10 text-center">
+          <div className="bg-[#1c1c1c] border border-white/10 rounded-2xl p-8 sm:p-10 text-center">
             <div className="text-5xl mb-5">🚗</div>
 
             <h2 className="text-2xl font-bold">
@@ -292,19 +295,15 @@ export default function TiresPage() {
           {filteredTires.map((tire) => (
             <article
               key={tire.id}
-              className="group bg-[#1c1c1c] rounded-2xl overflow-hidden border border-white/10 hover:border-orange-500/50 shadow-lg transition-all duration-300 flex flex-col"
+              className="w-full min-w-0 bg-[#1c1c1c] rounded-2xl overflow-hidden border border-white/10 hover:border-orange-500/50 shadow-lg transition-all duration-300 flex flex-col"
             >
               {/* Фотографії */}
               {tire.image_urls?.length ? (
-                <div
-                  className="flex w-full overflow-x-auto snap-x snap-mandatory bg-[#151515]"
-                  style={{ height: "220px" }}
-                >
+                <div className="relative w-full h-[190px] sm:h-[210px] bg-[#151515] overflow-x-auto flex snap-x snap-mandatory">
                   {tire.image_urls.map((url, index) => (
                     <div
                       key={`${tire.id}-${index}`}
-                      className="shrink-0 w-full snap-center flex items-center justify-center"
-                      style={{ height: "220px" }}
+                      className="shrink-0 w-full h-full snap-center flex items-center justify-center p-2"
                     >
                       <img
                         src={url}
@@ -316,15 +315,15 @@ export default function TiresPage() {
                   ))}
                 </div>
               ) : (
-                <div className="h-[220px] bg-[#252525] flex items-center justify-center text-gray-500">
+                <div className="h-[190px] sm:h-[210px] bg-[#252525] flex items-center justify-center text-gray-500">
                   Фотографії відсутні
                 </div>
               )}
 
-              <div className="p-5 flex flex-col flex-1">
+              <div className="p-4 sm:p-5 flex flex-col flex-1">
 
                 {/* Назва */}
-                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight group-hover:text-orange-400 transition-colors">
+                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight break-words">
                   {tire.brand} {tire.model}
                 </h2>
 
@@ -336,7 +335,7 @@ export default function TiresPage() {
                 </div>
 
                 {/* Характеристики */}
-                <div className="grid grid-cols-2 gap-3 mt-5 text-sm">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 mt-5 text-sm">
                   <div className="bg-[#292929] rounded-xl p-3">
                     <p className="text-gray-500 text-xs">Сезон</p>
                     <p className="font-semibold mt-1">
@@ -381,7 +380,7 @@ export default function TiresPage() {
 
                 {/* Опис */}
                 {tire.description && (
-                  <p className="text-gray-400 text-sm leading-relaxed mt-5 whitespace-pre-line">
+                  <p className="text-gray-400 text-sm leading-relaxed mt-5 whitespace-pre-line break-words">
                     {tire.description}
                   </p>
                 )}
@@ -398,7 +397,7 @@ export default function TiresPage() {
 
                   <a
                     href={`tel:${phone(tire.contact_phone)}`}
-                    className="block text-center bg-orange-600 hover:bg-orange-500 active:scale-[0.98] rounded-xl py-4 mt-5 font-extrabold shadow-lg shadow-orange-600/20 transition-all"
+                    className="block w-full text-center bg-orange-600 hover:bg-orange-500 active:scale-[0.98] rounded-xl py-4 mt-5 font-extrabold shadow-lg shadow-orange-600/20 transition-all"
                   >
                     ☎ Зателефонувати
                   </a>
@@ -409,7 +408,7 @@ export default function TiresPage() {
         </div>
 
         {/* Контакти */}
-        <section className="mt-14 bg-[#1c1c1c] border border-white/10 rounded-2xl p-6 sm:p-9 text-center">
+        <section className="mt-12 sm:mt-14 bg-[#1c1c1c] border border-white/10 rounded-2xl p-5 sm:p-9 text-center">
           <p className="text-orange-500 font-bold tracking-widest text-sm">
             ШИНОМОНТАЖ НА ПОДОЛІ
           </p>
