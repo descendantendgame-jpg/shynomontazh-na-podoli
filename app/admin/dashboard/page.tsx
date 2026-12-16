@@ -7,13 +7,30 @@ import { supabase } from "../../../lib/supabase";
 
 const ADMIN_ID = "b359f29c-131f-45f3-84c6-fa0c5865dbb8";
 
+type Booking = {
+  id: number;
+  name: string;
+  phone: string;
+  car: string | null;
+  service: string | null;
+  wheel: string | null;
+  date: string;
+  time: string;
+  comment: string | null;
+  status: string;
+};
+
 export default function Dashboard() {
   const router = useRouter();
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [tires, setTires] = useState<any[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
   const [files, setFiles] = useState<FileList | null>(null);
   const [message, setMessage] = useState("");
+  const [bookingMessage, setBookingMessage] = useState("");
+  const [cancellingId, setCancellingId] = useState<number | null>(null);
 
   const [form, setForm] = useState({
     brand: "",
@@ -38,7 +55,7 @@ export default function Dashboard() {
         return;
       }
 
-      await loadTires();
+      await Promise.all([loadTires(), loadBookings()]);
       setLoading(false);
     }
 
@@ -57,6 +74,47 @@ export default function Dashboard() {
     }
 
     setTires(data || []);
+  }
+
+  async function loadBookings() {
+    const { data, error } = await supabase
+      .from("bookings")
+      .select("*")
+      .order("date", { ascending: true })
+      .order("time", { ascending: true });
+
+    if (error) {
+      setBookingMessage("Ошибка загрузки записей: " + error.message);
+      return;
+    }
+
+    setBookings((data || []) as Booking[]);
+  }
+
+  async function cancelBooking(booking: Booking) {
+    const confirmed = confirm(
+      `Отменить запись ${booking.name} на ${booking.date} в ${booking.time}?`
+    );
+
+    if (!confirmed) return;
+
+    setCancellingId(booking.id);
+    setBookingMessage("");
+
+    const { error } = await supabase
+      .from("bookings")
+      .update({ status: "cancelled" })
+      .eq("id", booking.id)
+      .eq("status", "confirmed");
+
+    if (error) {
+      setBookingMessage("Не удалось отменить запись: " + error.message);
+    } else {
+      setBookingMessage("Запись отменена. Место освобождено.");
+      await loadBookings();
+    }
+
+    setCancellingId(null);
   }
 
   async function addTire(e: React.FormEvent) {
@@ -100,6 +158,7 @@ export default function Dashboard() {
       if (error) throw error;
 
       setMessage("Объявление успешно добавлено!");
+
       setForm({
         brand: "",
         model: "",
@@ -113,6 +172,7 @@ export default function Dashboard() {
         year: "",
         contact_phone: "0664263392"
       });
+
       setFiles(null);
       await loadTires();
     } catch (error: any) {
@@ -156,6 +216,14 @@ export default function Dashboard() {
     router.replace("/admin");
   }
 
+  const activeBookings = bookings.filter(
+    booking => booking.status === "confirmed"
+  );
+
+  const cancelledBookings = bookings.filter(
+    booking => booking.status === "cancelled"
+  );
+
   if (loading) {
     return <main style={page}>Загрузка панели...</main>;
   }
@@ -168,7 +236,79 @@ export default function Dashboard() {
         </button>
 
         <h1>Панель администратора</h1>
-        <p style={{ color: "#aaa" }}>Шиномонтаж на Подолі · Продажа шин</p>
+        <p style={{ color: "#aaa" }}>
+          Шиномонтаж на Подолі
+        </p>
+
+        <h2>Записи на шиномонтаж</h2>
+
+        <div style={card}>
+          <div style={bookingHeader}>
+            <h3 style={{ margin: 0 }}>Активные записи</h3>
+            <button onClick={loadBookings} style={secondary}>
+              Обновить
+            </button>
+          </div>
+
+          <p style={{ color: "#aaa" }}>
+            Всего активных записей: {activeBookings.length}
+          </p>
+
+          {bookingMessage && (
+            <p style={{ color: "#f0b45c" }}>{bookingMessage}</p>
+          )}
+
+          {activeBookings.length === 0 && (
+            <p style={{ color: "#aaa" }}>Активных записей пока нет.</p>
+          )}
+
+          {activeBookings.map(booking => (
+            <div key={booking.id} style={bookingCard}>
+              <h3>{booking.name}</h3>
+              <p>📞 {booking.phone}</p>
+              <p>🚗 {booking.car || "Автомобиль не указан"}</p>
+              <p>🔧 {booking.service || "Услуга не указана"}</p>
+              <p>⭕ {booking.wheel || "Размер не указан"}</p>
+              <p>📅 {booking.date} · 🕒 {booking.time}</p>
+
+              {booking.comment && (
+                <p>💬 {booking.comment}</p>
+              )}
+
+              <button
+                onClick={() => cancelBooking(booking)}
+                disabled={cancellingId === booking.id}
+                style={danger}
+              >
+                {cancellingId === booking.id
+                  ? "Отменяю..."
+                  : "Отменить запись"}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <h2>История отменённых записей ({cancelledBookings.length})</h2>
+
+        <div style={card}>
+          {cancelledBookings.length === 0 && (
+            <p style={{ color: "#aaa" }}>
+              Отменённых записей пока нет.
+            </p>
+          )}
+
+          {cancelledBookings.map(booking => (
+            <div key={booking.id} style={bookingCard}>
+              <h3>{booking.name}</h3>
+              <p>📞 {booking.phone}</p>
+              <p>🚗 {booking.car || "Автомобиль не указан"}</p>
+              <p>📅 {booking.date} · 🕒 {booking.time}</p>
+              <p style={{ color: "#ff7777" }}>
+                Статус: отменена
+              </p>
+            </div>
+          ))}
+        </div>
 
         <h2>Добавить шины</h2>
 
@@ -288,6 +428,23 @@ const card: React.CSSProperties = {
   padding: 20,
   borderRadius: 12,
   marginBottom: 20
+};
+
+const bookingCard: React.CSSProperties = {
+  background: "#303030",
+  padding: 15,
+  borderRadius: 10,
+  marginTop: 14,
+  marginBottom: 14,
+  border: "1px solid #484848"
+};
+
+const bookingHeader: React.CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  flexWrap: "wrap",
+  gap: 8
 };
 
 const field: React.CSSProperties = {
