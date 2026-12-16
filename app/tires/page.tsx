@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 type Tire = {
@@ -24,6 +24,9 @@ export default function TiresPage() {
   const [tires, setTires] = useState<Tire[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [brand, setBrand] = useState("Все");
+  const [size, setSize] = useState("");
+  const [season, setSeason] = useState("Все");
 
   useEffect(() => {
     async function loadTires() {
@@ -45,6 +48,18 @@ export default function TiresPage() {
     loadTires();
   }, []);
 
+  const brands = useMemo(
+    () => ["Все", ...Array.from(new Set(tires.map(t => t.brand))).sort()],
+    [tires]
+  );
+
+  const filteredTires = tires.filter(tire => {
+    const brandMatch = brand === "Все" || tire.brand === brand;
+    const sizeMatch = tire.size.toLowerCase().includes(size.toLowerCase());
+    const seasonMatch = season === "Все" || tire.season === season;
+    return brandMatch && sizeMatch && seasonMatch;
+  });
+
   return (
     <main className="min-h-screen bg-[#101010] text-white px-5 py-10">
       <div className="max-w-6xl mx-auto">
@@ -56,49 +71,82 @@ export default function TiresPage() {
           <p className="text-orange-500 font-bold tracking-widest">
             ШИНОМОНТАЖ НА ПОДОЛІ · ПОЛТАВА
           </p>
-
           <h1 className="text-5xl font-black mt-4">
             Продажа шин
           </h1>
-
           <p className="text-gray-400 mt-4 text-lg">
-            Подбор проверенных б/у шин по доступным ценам.
+            Проверенные б/у шины по доступным ценам.
           </p>
         </header>
+
+        <section className="bg-[#222] rounded-2xl p-5 mb-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block mb-2 text-gray-300">Марка</label>
+            <select
+              value={brand}
+              onChange={e => setBrand(e.target.value)}
+              className="w-full bg-[#333] rounded-xl p-3"
+            >
+              {brands.map(item => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block mb-2 text-gray-300">Размер</label>
+            <input
+              value={size}
+              onChange={e => setSize(e.target.value)}
+              placeholder="Например, 205/55 R16"
+              className="w-full bg-[#333] rounded-xl p-3"
+            />
+          </div>
+
+          <div>
+            <label className="block mb-2 text-gray-300">Сезон</label>
+            <select
+              value={season}
+              onChange={e => setSeason(e.target.value)}
+              className="w-full bg-[#333] rounded-xl p-3"
+            >
+              <option>Все</option>
+              <option>Летние</option>
+              <option>Зимние</option>
+              <option>Всесезонные</option>
+            </select>
+          </div>
+        </section>
 
         {loading && (
           <p className="text-gray-400">Загрузка объявлений...</p>
         )}
 
-        {error && (
-          <p className="text-red-400">{error}</p>
-        )}
+        {error && <p className="text-red-400">{error}</p>}
 
-        {!loading && !error && tires.length === 0 && (
+        {!loading && !error && filteredTires.length === 0 && (
           <div className="bg-[#222] rounded-2xl p-10 text-center">
-            <h2 className="text-2xl font-bold">
-              Пока нет объявлений
-            </h2>
+            <h2 className="text-2xl font-bold">Ничего не найдено</h2>
             <p className="text-gray-400 mt-3">
-              Скоро здесь появятся предложения шин.
+              Попробуй изменить параметры поиска.
             </p>
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {tires.map((tire) => (
+          {filteredTires.map(tire => (
             <article
               key={tire.id}
               className="bg-[#222] rounded-2xl overflow-hidden border border-white/10"
             >
               {tire.image_urls?.length ? (
-                <div className="flex overflow-x-auto">
+                <div className="flex overflow-x-auto snap-x">
                   {tire.image_urls.map((url, index) => (
                     <img
                       key={index}
                       src={url}
                       alt={`${tire.brand} ${tire.model}`}
-                      className="w-full h-64 object-cover shrink-0"
+                      className="w-full h-64 object-cover shrink-0 snap-center"
                     />
                   ))}
                 </div>
@@ -133,9 +181,9 @@ export default function TiresPage() {
                   </p>
                 )}
 
-                {tire.quantity && (
+                {tire.quantity !== null && (
                   <p className="text-gray-400 mt-1">
-                    Количество: {tire.quantity} шт.
+                    В наличии: {tire.quantity} шт.
                   </p>
                 )}
 
@@ -150,19 +198,10 @@ export default function TiresPage() {
                 </p>
 
                 <a
-                  href={`tel:${tire.contact_phone || "0664263392"}`}
+                  href={`tel:${(tire.contact_phone || "0664263392").replace(/[^\d+]/g, "")}`}
                   className="block text-center bg-orange-600 hover:bg-orange-700 rounded-xl py-4 mt-5 font-bold"
                 >
                   Позвонить продавцу
-                </a>
-
-                <a
-                  href="https://t.me/share/url?url=https://shynomontazh-na-podoli.vercel.app/tires"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block text-center bg-[#229ED9] rounded-xl py-3 mt-3 font-bold"
-                >
-                  Написать в Telegram
                 </a>
               </div>
             </article>
