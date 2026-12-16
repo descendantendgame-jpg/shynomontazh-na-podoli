@@ -92,11 +92,14 @@ export default function Home() {
       <section className="services">
         <p className="orange">НАШІ ПОСЛУГИ</p>
         <h2>СЕРВІС, ЯКОМУ МОЖНА ДОВІРЯТИ.</h2>
-        <div className="cards">
-          <article><span>01</span><h3>Шиномонтаж</h3><p>Монтаж та заміна шин R13–R22.</p></article>
-          <article><span>02</span><h3>Балансування</h3><p>Комфорт та плавність руху вашого авто.</p></article>
-          <article><span>03</span><h3>Ремонт коліс</h3><p>Перевірка та ремонт пошкоджень шин.</p></article>
-        </div>
+        
+<div className="cards">
+  <article><span>01</span><h3>Шиномонтаж</h3><p>Монтаж та заміна шин R13–R22.</p></article>
+  <article><span>02</span><h3>Балансування</h3><p>Комфорт та плавність руху вашого авто.</p></article>
+  <article><span>03</span><h3>Правка дисків</h3><p>Відновлення геометрії автомобільних дисків.</p></article>
+  <article><span>04</span><h3>Аргонне зварювання дисків</h3><p>Зварювання тріщин та пошкоджень дисків.</p></article>
+  <article><span>05</span><h3>Ремонт шин</h3><p>Усунення проколів та пошкоджень шин.</p></article>
+</div>
       </section>
 
       <section className="booking" id="booking">
@@ -110,7 +113,9 @@ export default function Home() {
             <select name="service">
               <option>Шиномонтаж</option>
               <option>Балансування</option>
-              <option>Ремонт колеса</option>
+              <option>Правка дисків</option>
+              <option>Аргонне зварювання дисків</option>
+              <option>Ремонт шин</option>
               <option>Консультація</option>
             </select>
           </label>
