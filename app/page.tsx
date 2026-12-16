@@ -95,7 +95,9 @@ export default function Home() {
         <p>📞 066 426 33 92</p>
         <p>📞 050 304 11 18</p>
         <p>🕒 Щодня з 08:00 до 18:00</p>
-        <a href="https://www.google.com/maps/search/?api=1&query=вул.+Великорогізнянська,+33,+Полтава">ПОКАЗАТИ НА КАРТІ ↗</a>
+        <a href="https://maps.app.goo.gl/6vQn6qH7F9QtjJpL8?g_st=ic" target="_blank" rel="noopener noreferrer">
+  ПОКАЗАТИ НА КАРТІ ↗
+</a>
       </section>
 
       <footer>© 2026 ШИНОМОНТАЖ НА ПОДОЛІ · ПОЛТАВА</footer>
